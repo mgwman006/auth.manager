@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import tz.tante.auth.manager.models.dtos.common.ApiResponse;
 import tz.tante.auth.manager.models.dtos.requests.account.AccountAuthRequestDTO;
 import tz.tante.auth.manager.models.dtos.requests.account.AccountCreateDto;
+import tz.tante.auth.manager.models.dtos.requests.account.ResetPasswordRequestDTO;
 import tz.tante.auth.manager.models.dtos.responses.accounts.AccountDetailsDto;
 import tz.tante.auth.manager.models.dtos.responses.accounts.AccountAuthResponseDTO;
 import tz.tante.auth.manager.models.dtos.requests.otp.SendOtpRequestDTO;
@@ -77,6 +78,22 @@ public class AuthController
     @Valid @RequestBody VerifyOtpRequestDTO request)
   {
     otpService.verifyOtp(request.phoneNumber(), request.code());
+    return ResponseEntity.ok(ApiResponse.success(null, HttpStatus.OK.value()));
+  }
+
+  @PostMapping("/password/reset-request")
+  public ResponseEntity<ApiResponse<Void>> requestPasswordReset(
+    @Valid @RequestBody SendOtpRequestDTO request)
+  {
+    authService.requestPasswordReset(request.phoneNumber());
+    return ResponseEntity.ok(ApiResponse.success(null, HttpStatus.OK.value()));
+  }
+
+  @PostMapping("/password/reset")
+  public ResponseEntity<ApiResponse<Void>> resetPassword(
+    @Valid @RequestBody ResetPasswordRequestDTO request)
+  {
+    authService.resetPassword(request.phoneNumber(), request.code(), request.newPassword());
     return ResponseEntity.ok(ApiResponse.success(null, HttpStatus.OK.value()));
   }
 }

@@ -85,6 +85,29 @@ public class AuthService
     }
   }
 
+  // Silently does nothing when no account exists, so the response does not reveal registered numbers.
+  public void requestPasswordReset(String phoneNumber)
+  {
+    String normalizedPhoneNumber = Utils.normalizePhone(phoneNumber);
+    accountRepository.findByPhoneNumber(normalizedPhoneNumber)
+      .ifPresent(account -> otpService.sendOtp(account));
+  }
+
+  // Not @Transactional: the OTP check commits its own failed-attempt counter.
+  public void resetPassword(String phoneNumber, String code, String newPassword)
+  {
+    String normalizedPhoneNumber = Utils.normalizePhone(phoneNumber);
+    Account account = accountRepository.findByPhoneNumber(normalizedPhoneNumber)
+      .orElseThrow(() -> new TanteException("Invalid phone number or OTP code."));
+
+    otpService.consumeOtp(account, code);
+
+    account.setPasswordHash(passwordEncoder.encode(newPassword));
+    // Completing the OTP proves control of the phone number.
+    account.setPhoneNumberVerified(true);
+    accountRepository.save(account);
+  }
+
   public AccountAuthResponseDTO authenticate(AccountAuthRequestDTO request)
   {
     try
