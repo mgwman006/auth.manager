@@ -8,6 +8,6 @@ import java.util.Optional;
 @Repository
 public interface OtpCodeRepository extends JpaRepository<OtpCode, Long>
 {
-  Optional<OtpCode> findOtpCodeByPhoneNumberOrderByIdDesc(String phoneNumber);
+  Optional<OtpCode> findFirstByPhoneNumberOrderByIdDesc(String phoneNumber);
 }
 
