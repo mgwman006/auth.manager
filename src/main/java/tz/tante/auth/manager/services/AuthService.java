@@ -30,6 +30,7 @@ public class AuthService
   private final AccountRepository accountRepository;
   private final JwtUtils jwtUtils;
   private final AuthenticationManager authenticationManager;
+  private final OtpService otpService;
 
   public AccountDetailsDto findAccountByPhoneNumber(String phoneNumber)
   {
@@ -43,7 +44,9 @@ public class AuthService
         account.getId(),
         account.getPhoneNumber(),
         account.getEmail(),
-        account.isEnabled()
+        account.isEnabled(),
+        account.isPhoneNumberVerified(),
+        account.isEmailVerified()
       );
     }
     catch (Exception exception)
@@ -65,11 +68,15 @@ public class AuthService
       String encodedPassword = passwordEncoder.encode(request.passWord());
       Account account = new Account(normalizedPhoneNumber, encodedPassword);
       accountRepository.save(account);
+      otpService.sendOtp(account);
+
       return new AccountDetailsDto(
         account.getId(),
         account.getPhoneNumber(),
         account.getEmail(),
-        account.isEnabled()
+        account.isEnabled(),
+        account.isPhoneNumberVerified(),
+        account.isEmailVerified()
       );
     }
     catch (Exception exception)

@@ -5,5 +5,7 @@ public record AccountDetailsDto(
   Long id,
   String phoneNumber,
   String email,
-  boolean enabled
+  boolean enabled,
+  boolean phoneNumberVerified,
+  boolean emailVerified
 ) { }
