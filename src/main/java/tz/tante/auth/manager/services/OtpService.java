@@ -68,7 +68,7 @@ public class OtpService
   {
     String normalizedPhoneNumber = Utils.normalizePhone(account.getPhoneNumber());
     LocalDateTime now = LocalDateTime.now();
-    otpCodeRepository.findOtpCodeByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
+    otpCodeRepository.findFirstByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
       .filter(last -> last.getCreatedAt().plusSeconds(resendCooldownSeconds).isAfter(now))
       .ifPresent(last ->
       {
@@ -110,7 +110,19 @@ public class OtpService
       throw new TanteException("Phone number is already verified.");
     }
 
-    OtpCode otp = otpCodeRepository.findOtpCodeByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
+    consumeOtp(account, code);
+
+    account.setPhoneNumberVerified(true);
+    accountRepository.save(account);
+  }
+
+  // Validates the code and marks it as used. Failed attempts are kept on rollback.
+  @Transactional(noRollbackFor = TanteException.class)
+  public void consumeOtp(Account account, String code)
+  {
+    String normalizedPhoneNumber = Utils.normalizePhone(account.getPhoneNumber());
+
+    OtpCode otp = otpCodeRepository.findFirstByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
       .orElseThrow(() -> new TanteException("No OTP has been requested for this phone number."));
 
     if (otp.isUsed())
@@ -139,9 +151,6 @@ public class OtpService
 
     otp.setUsed(true);
     otpCodeRepository.save(otp);
-
-    account.setPhoneNumberVerified(true);
-    accountRepository.save(account);
   }
 
   private String hash(String phoneNumber, String code)
@@ -158,4 +167,3 @@ public class OtpService
     }
   }
 }
-
