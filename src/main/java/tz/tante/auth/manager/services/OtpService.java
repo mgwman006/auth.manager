@@ -68,7 +68,7 @@ public class OtpService
   {
     String normalizedPhoneNumber = Utils.normalizePhone(account.getPhoneNumber());
     LocalDateTime now = LocalDateTime.now();
-    otpCodeRepository.findOtpCodeByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
+    otpCodeRepository.findFirstByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
       .filter(last -> last.getCreatedAt().plusSeconds(resendCooldownSeconds).isAfter(now))
       .ifPresent(last ->
       {
@@ -122,7 +122,7 @@ public class OtpService
   {
     String normalizedPhoneNumber = Utils.normalizePhone(account.getPhoneNumber());
 
-    OtpCode otp = otpCodeRepository.findOtpCodeByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
+    OtpCode otp = otpCodeRepository.findFirstByPhoneNumberOrderByIdDesc(normalizedPhoneNumber)
       .orElseThrow(() -> new TanteException("No OTP has been requested for this phone number."));
 
     if (otp.isUsed())
@@ -167,4 +167,3 @@ public class OtpService
     }
   }
 }
-
