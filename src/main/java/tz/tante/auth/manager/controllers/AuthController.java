@@ -13,7 +13,10 @@ import tz.tante.auth.manager.models.dtos.requests.account.AccountAuthRequestDTO;
 import tz.tante.auth.manager.models.dtos.requests.account.AccountCreateDto;
 import tz.tante.auth.manager.models.dtos.responses.accounts.AccountDetailsDto;
 import tz.tante.auth.manager.models.dtos.responses.accounts.AccountAuthResponseDTO;
+import tz.tante.auth.manager.models.dtos.requests.otp.SendOtpRequestDTO;
+import tz.tante.auth.manager.models.dtos.requests.otp.VerifyOtpRequestDTO;
 import tz.tante.auth.manager.services.AuthService;
+import tz.tante.auth.manager.services.OtpService;
 
 @Validated
 @AllArgsConstructor
@@ -22,6 +25,7 @@ import tz.tante.auth.manager.services.AuthService;
 public class AuthController
 {
   private final AuthService authService;
+  private final OtpService otpService;
 
   @GetMapping("/account")
   public ResponseEntity<ApiResponse<AccountDetailsDto>> getAccountByPhoneNumber(
@@ -58,5 +62,21 @@ public class AuthController
     AccountAuthResponseDTO response = authService.authenticate(request);
     return ResponseEntity.status(HttpStatus.OK)
       .body(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @PostMapping("/otp")
+  public ResponseEntity<ApiResponse<Void>> sendOtp(
+    @Valid @RequestBody SendOtpRequestDTO request)
+  {
+    otpService.sendOtp(request.phoneNumber());
+    return ResponseEntity.ok(ApiResponse.success(null, HttpStatus.OK.value()));
+  }
+
+  @PostMapping("/otp/verify")
+  public ResponseEntity<ApiResponse<Void>> verifyOtp(
+    @Valid @RequestBody VerifyOtpRequestDTO request)
+  {
+    otpService.verifyOtp(request.phoneNumber(), request.code());
+    return ResponseEntity.ok(ApiResponse.success(null, HttpStatus.OK.value()));
   }
 }
