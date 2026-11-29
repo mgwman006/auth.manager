@@ -7,6 +7,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import tz.tante.auth.manager.clients.NotificationManagerClient;
 import tz.tante.auth.manager.enums.InvitationStatus;
+import tz.tante.auth.manager.enums.NotificationType;
 import tz.tante.auth.manager.enums.OrganizationMembershipRole;
 import tz.tante.auth.manager.exceptions.ResourceExistException;
 import tz.tante.auth.manager.exceptions.ResourceNotFoundException;
@@ -177,7 +178,7 @@ public class OrganizationInvitationService
     return new NotificationRequest(
       "Organisation invitation",
       message,
-      "SMS",
+      NotificationType.SMS,
       invitedPhone,
       email,
       "ORGANIZATION_INVITATION",

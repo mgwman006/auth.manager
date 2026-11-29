@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tz.tante.auth.manager.clients.NotificationManagerClient;
+import tz.tante.auth.manager.enums.NotificationType;
 import tz.tante.auth.manager.exceptions.ResourceNotFoundException;
 import tz.tante.auth.manager.exceptions.TanteException;
 import tz.tante.auth.manager.models.dtos.requests.notifications.NotificationRequest;
@@ -23,8 +24,7 @@ import java.util.HexFormat;
 @Service
 public class OtpService
 {
-  private static final String NOTIFICATION_TYPE = "OTP";
-  private static final String REFERENCE_TYPE = "ACCOUNT";
+  private static final String REFERENCE_TYPE = "ACCOUNT_VERIFICATION";
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private final AccountRepository accountRepository;
@@ -83,7 +83,7 @@ public class OtpService
       notificationManagerClient.createNotification(new NotificationRequest(
         "Phone verification",
         "Your Tante verification code is " + code + ". It expires in " + ttlMinutes + " minutes. Do not share this code.",
-        NOTIFICATION_TYPE,
+        NotificationType.OTP,
         normalizedPhoneNumber,
         null,
         REFERENCE_TYPE,
@@ -93,7 +93,7 @@ public class OtpService
     catch (Exception exception)
     {
       // Throwing rolls back the stored OTP so the user can retry.
-      throw new TanteException("Unable to send OTP. Please try again.");
+      throw new TanteException("Unable to send OTP. Please try again. \nError: " + exception.getMessage());
     }
   }
 

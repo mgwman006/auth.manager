@@ -44,7 +44,9 @@ public class AuthService
         account.getId(),
         account.getPhoneNumber(),
         account.getEmail(),
-        account.isEnabled()
+        account.isEnabled(),
+        account.isPhoneNumberVerified(),
+        account.isEmailVerified()
       );
     }
     catch (Exception exception)
@@ -72,7 +74,9 @@ public class AuthService
         account.getId(),
         account.getPhoneNumber(),
         account.getEmail(),
-        account.isEnabled()
+        account.isEnabled(),
+        account.isPhoneNumberVerified(),
+        account.isEmailVerified()
       );
     }
     catch (Exception exception)
